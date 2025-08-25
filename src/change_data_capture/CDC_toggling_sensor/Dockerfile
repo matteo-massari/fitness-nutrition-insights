@@ -3,7 +3,7 @@ FROM python:3.11-slim
 WORKDIR /app
 
 # Installo librerie
-COPY change_data_capture.py /app/
+COPY CDC_toggling_sensor.py /app/
 RUN pip install --no-cache-dir confluent-kafka redis
 
-CMD ["python", "change_data_capture.py"]
+CMD ["python", "CDC_toggling_sensor.py"]
