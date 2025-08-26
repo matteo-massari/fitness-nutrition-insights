@@ -21,7 +21,7 @@ S3_ACCESS_KEY   = os.getenv("S3_ACCESS_KEY", "minioadmin")
 S3_SECRET_KEY   = os.getenv("S3_SECRET_KEY", "minioadmin")
 S3_BUCKET_GOLD  = os.getenv("S3_BUCKET_GOLD", "gold")
 USERS_BASE      = f"s3a://{S3_BUCKET_GOLD}"
-CKP_STREAM      = f"s3a://{S3_BUCKET_GOLD}/checkpoints/final_metrics_per_user/"
+CKP_STREAM      = f"s3a://{S3_BUCKET_GOLD}/checkpoints/gold_metrics/"
 KAFKA_SERVERS   = os.getenv("KAFKA_BOOTSTRAP", "broker_kafka:9092")
 SILVER_TOPIC    = os.getenv("SILVER_TOPIC", "silver_layer")
 START_OFFSETS   = os.getenv("STARTING_OFFSETS", "latest")
@@ -56,7 +56,7 @@ CRDB_TIMEOUT  = int(os.getenv("CRDB_TIMEOUT", "5"))
 # ========================
 spark = (
     SparkSession.builder
-    .appName("GoldLayer (Fact + Daily) — Optimized")
+    .appName("gold_metrics")
     .config("spark.sql.session.timeZone", "UTC")  # importante per le finestre
     .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
     .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
