@@ -11,13 +11,13 @@ RUN pip install --no-cache-dir pyspark==3.5.5 delta-spark==3.3.1 numpy
 USER 1001
 
 # Copia gli script nello container
-COPY src/machine_learning/run_clustering .
+COPY src/machine_learning/train_classifiers .
 
 # Avvio dello script con i pacchetti necessari: Delta + Kafka
 CMD spark-submit \
     --master spark://spark-master:7077 \
     --deploy-mode client \
-    --name run_clustering \
+    --name train_classifiers \
     --packages io.delta:delta-spark_2.12:3.3.1,org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 \
     --conf spark.dynamicAllocation.enabled=false \
     --conf spark.cores.max=1 \
@@ -28,4 +28,4 @@ CMD spark-submit \
     --conf spark.sql.shuffle.partitions=8 \
     --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension \
     --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog \
-    run_clustering.py
+    train_classifiers.py
