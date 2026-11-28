@@ -15,7 +15,7 @@ COPY src/data_generator/producer_user_generator .
 COPY utility ./utility
 
 # Installa pacchetti Python
-RUN pip install "psycopg[binary]" bcrypt faker
+RUN pip install "psycopg[binary]==3.2.10" "bcrypt==4.3.0" "faker==37.6.0"
 
 # Comando per eseguire lo script
 CMD ["python", "fake_user.py"]

@@ -8,3 +8,9 @@ volumes/minio_setting/
 volumes/ps_setting/
 volumes/redis_data/
 volumes/kafka_setting/broker/
+__pycache__/
+*.pyc
+# backup che EMQX genera a ogni modifica di config
+volumes/emqx_data/config/cluster.hocon/*.bak
+volumes/emqx_data/config/cluster.hocon/app.*.config
+volumes/emqx_data/config/cluster.hocon/vm.*.args
