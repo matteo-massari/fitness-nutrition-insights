@@ -2,5 +2,5 @@
 FROM bitnamilegacy/spark:3.5.5
 
 USER root
-RUN pip install --no-cache-dir numpy pandas
+RUN pip install --no-cache-dir "numpy==2.3.3" "pandas==2.3.2"
 USER 1001

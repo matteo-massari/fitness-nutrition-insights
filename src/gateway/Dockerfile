@@ -5,15 +5,15 @@ WORKDIR /app
 COPY src/gateway .
 COPY utility ./utility
 
-RUN pip install fastapi[all]
-RUN pip install uvicorn[standard]
-RUN pip install minio
-RUN pip install confluent-kafka
-RUN pip install pydantic
-RUN pip install duckdb>=1.2.2
-RUN pip install pyarrow
-RUN pip install numpy
-RUN pip install deltalake
+RUN pip install "fastapi[all]==0.116.1"
+RUN pip install "uvicorn[standard]==0.35.0"
+RUN pip install "minio==7.2.16"
+RUN pip install "confluent-kafka==2.11.1"
+RUN pip install "pydantic==2.11.7"
+RUN pip install "duckdb==1.3.2"
+RUN pip install "pyarrow==21.0.0"
+RUN pip install "numpy==2.3.3"
+RUN pip install "deltalake==1.1.4"
 
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

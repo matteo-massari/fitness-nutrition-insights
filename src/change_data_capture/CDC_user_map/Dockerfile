@@ -4,6 +4,6 @@ WORKDIR /app
 
 # Installo librerie
 COPY CDC_user_map.py /app/
-RUN pip install --no-cache-dir confluent-kafka redis pyspark
+RUN pip install --no-cache-dir "confluent-kafka==2.11.1" "redis==6.4.0"
 
 CMD ["python", "CDC_user_map.py"]

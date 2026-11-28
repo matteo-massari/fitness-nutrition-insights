@@ -5,7 +5,7 @@ USER root
 WORKDIR /app
 
 # Installa le librerie Python
-RUN pip install --no-cache-dir pyspark==3.5.5 delta-spark==3.3.1 redis boto3 pyarrow psycopg[binary]
+RUN pip install --no-cache-dir pyspark==3.5.5 delta-spark==3.3.1 "redis==6.4.0" "boto3==1.40.30" "pyarrow==21.0.0" "psycopg[binary]==3.2.10"
 
 # Torna all'utente non-root
 USER 1001

@@ -7,10 +7,10 @@ RUN apt-get update && apt-get install -y \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip install streamlit
-RUN pip install psycopg[binary]
-RUN pip install bcrypt
-RUN pip install pycountry
+RUN pip install "streamlit==1.49.1"
+RUN pip install "psycopg[binary]==3.2.10"
+RUN pip install "bcrypt==4.3.0"
+RUN pip install "pycountry==24.6.1"
 
 COPY . .
 

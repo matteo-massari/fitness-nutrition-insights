@@ -163,7 +163,7 @@ def random_selection():
     cur.execute("SELECT device_type_id, name FROM device_type")
     available_types = cur.fetchall()
     device_type_id, device_type_name = random.choice(available_types)
-    conn.close
+    conn.close()
     return device_type_id, device_type_name
 
 # - Via selection in the streamlit app
@@ -175,7 +175,7 @@ def stream_selection():
     # Device random selection
     cur.execute("SELECT device_type_id, name FROM device_type")
     available_types = cur.fetchall()
-    conn.close
+    conn.close()
     return available_types
 
 
