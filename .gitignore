@@ -2,3 +2,9 @@
 .venv
 .DS_store
 volumes/cockroach_data/auxiliary/EMERGENCY_BALLAST
+# dati runtime dei container (si ricreano con docker compose)
+volumes/cockroach_data/
+volumes/minio_setting/
+volumes/ps_setting/
+volumes/redis_data/
+volumes/kafka_setting/broker/
