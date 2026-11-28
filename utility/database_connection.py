@@ -902,3 +902,80 @@ def reset_user_workout_preferences(user_id: int) -> bool:
 
 def reset_user_nutrition_preferences(user_id: int) -> bool:
     return _reset_user_history(user_id, "nutrition")
+
+
+# ---------- SETTINGS (spostate da pages/settings.py) ----------
+def get_user_info(user_id: int):
+    """Ritorna (username, email, name, surname); stringhe vuote se mancanti."""
+    conn = connection(); cur = conn.cursor()
+    try:
+        cur.execute("""
+            SELECT u.username, u.email, COALESCE(up.name, ''), COALESCE(up.surname, '')
+            FROM users u
+            LEFT JOIN users_profile up ON u.user_id = up.user_id
+            WHERE u.user_id = %s
+        """, (user_id,))
+        row = cur.fetchone()
+        return row if row else ("", "", "", "")
+    finally:
+        cur.close(); conn.close()
+
+
+def update_username(user_id: int, new_username: str):
+    conn = connection(); cur = conn.cursor()
+    try:
+        cur.execute("UPDATE users SET username = %s WHERE user_id = %s", (new_username, user_id))
+        conn.commit()
+        return True, "Username aggiornato con successo."
+    except Exception as e:
+        conn.rollback(); return False, f"Errore durante l'aggiornamento dell'username: {e}"
+    finally:
+        cur.close(); conn.close()
+
+
+def _update_profile_field(user_id: int, field: str, value: str, label: str):
+    # field arriva solo dai due wrapper qui sotto, mai dall'esterno
+    conn = connection(); cur = conn.cursor()
+    try:
+        cur.execute("SELECT 1 FROM users_profile WHERE user_id = %s", (user_id,))
+        if cur.fetchone():
+            cur.execute(f"UPDATE users_profile SET {field} = %s, updated_at = NOW() WHERE user_id = %s",
+                        (value, user_id))
+        else:
+            name, surname = (value, "") if field == "name" else ("", value)
+            cur.execute("INSERT INTO users_profile (user_id, name, surname) VALUES (%s, %s, %s)",
+                        (user_id, name, surname))
+        conn.commit()
+        return True, f"{label} aggiornato con successo."
+    except Exception as e:
+        conn.rollback(); return False, f"Errore durante l'aggiornamento del {label.lower()}: {e}"
+    finally:
+        cur.close(); conn.close()
+
+
+def update_name(user_id: int, new_name: str):
+    return _update_profile_field(user_id, "name", new_name, "Nome")
+
+
+def update_surname(user_id: int, new_surname: str):
+    return _update_profile_field(user_id, "surname", new_surname, "Cognome")
+
+
+def update_password(user_id: int, old_password: str, new_password: str):
+    """Verifica la vecchia password e salva la nuova. L'hash non lascia mai il server."""
+    conn = connection(); cur = conn.cursor()
+    try:
+        cur.execute("SELECT password FROM users WHERE user_id = %s", (user_id,))
+        row = cur.fetchone()
+        if not row:
+            return False, "Impossibile recuperare la password attuale."
+        if not bcrypt.checkpw(old_password.encode('utf-8'), row[0].encode('utf-8')):
+            return False, "La vecchia password non è corretta."
+        new_hashed = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+        cur.execute("UPDATE users SET password = %s WHERE user_id = %s", (new_hashed, user_id))
+        conn.commit()
+        return True, "Password aggiornata con successo."
+    except Exception as e:
+        conn.rollback(); return False, f"Errore durante l'aggiornamento della password: {e}"
+    finally:
+        cur.close(); conn.close()

@@ -1,7 +1,7 @@
 # pages/device_binding.py
 import time
 import streamlit as st
-from utility import database_connection as db
+from frontend_utility import api as db
 
 # =========================
 # Config pagina + stile

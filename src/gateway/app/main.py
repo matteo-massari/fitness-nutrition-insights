@@ -13,6 +13,8 @@ from pydantic import BaseModel, Field
 from confluent_kafka import Producer
 import duckdb
 
+from app.db_api import router as db_router
+
 # =====================================================
 # Config da ambiente
 # =====================================================
@@ -50,6 +52,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(db_router)
 
 # =====================================================
 # Pydantic models

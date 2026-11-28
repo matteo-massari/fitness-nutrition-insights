@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 import time
 import streamlit as st
 
-from utility import database_connection as db
+from frontend_utility import api as db
 from frontend_utility import ui  # sidebar + header + css comuni
 
 # =========================
@@ -683,7 +683,7 @@ with main_col:
                         if meta["source"] == "personalized":
                             food = db.get_personalized_food_by_name(user_id, meta["name"])
                         else:
-                            food = db.get_food(meta["name"])
+                            food = db.get_food_by_name(meta["name"])
 
                         if not food:
                             st.error("Alimento non trovato nel database.")

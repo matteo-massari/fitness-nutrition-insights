@@ -2,7 +2,7 @@
 import streamlit as st
 import requests
 from datetime import datetime
-from utility import database_connection as db
+from frontend_utility import api as db
 from frontend_utility import ui
 
 # Page config

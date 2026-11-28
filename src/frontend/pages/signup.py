@@ -1,6 +1,6 @@
 import streamlit as st
 import time
-from utility import database_connection as db
+from frontend_utility import api as db
 
 # UI registrazione
 st.set_page_config(page_title="Registrazione", layout="centered")

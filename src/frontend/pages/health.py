@@ -6,7 +6,7 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-from utility import database_connection as db
+from frontend_utility import api as db
 from frontend_utility import ui  # sidebar + header + css comuni
 
 # =========================

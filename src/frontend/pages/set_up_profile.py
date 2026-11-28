@@ -2,7 +2,7 @@ import streamlit as st
 import datetime
 import time
 import pycountry
-from utility import database_connection as db
+from frontend_utility import api as db
 
 
 
