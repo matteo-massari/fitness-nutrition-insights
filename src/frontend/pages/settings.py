@@ -4,9 +4,8 @@ import uuid
 from datetime import datetime
 
 import streamlit as st
-import bcrypt
 
-from utility import database_connection as db
+from frontend_utility import api as db
 from frontend_utility import ui
 
 # =========================
@@ -24,141 +23,29 @@ if "logged_in" not in st.session_state or not st.session_state["logged_in"]:
 
 user_id = st.session_state["user_id"]
 
-# === Info utente (username, email, name, surname) ===
-def get_user_info(user_id):
-    conn = db.connection()
-    cur = conn.cursor()
-    cur.execute("""
-        SELECT u.username, u.email, COALESCE(up.name, ''), COALESCE(up.surname, '')
-        FROM users u
-        LEFT JOIN users_profile up ON u.user_id = up.user_id
-        WHERE u.user_id = %s
-    """, (user_id,))
-    row = cur.fetchone()
-    cur.close()
-    conn.close()
-    return row if row else ("", "", "", "")
+# === Dati utente e aggiornamenti: tutto passa dal gateway ===
+get_user_info = db.get_user_info
 
-# === Hash password attuale ===
-def get_password_hash(user_id):
-    conn = db.connection()
-    cur = conn.cursor()
-    cur.execute("SELECT password FROM users WHERE user_id = %s", (user_id,))
-    row = cur.fetchone()
-    cur.close()
-    conn.close()
-    return row[0] if row else None
 
-# === Utility: esiste profilo? ===
-def profile_exists(user_id):
-    conn = db.connection()
-    cur = conn.cursor()
-    cur.execute("SELECT 1 FROM users_profile WHERE user_id = %s", (user_id,))
-    exists = cur.fetchone() is not None
-    cur.close()
-    conn.close()
-    return exists
+def _show(result):
+    ok, msg = result
+    st.success(msg) if ok else st.error(msg)
 
-# === Aggiorna SOLO username ===
+
 def update_username(user_id, new_username):
-    conn = db.connection()
-    cur = conn.cursor()
-    try:
-        cur.execute("""
-            UPDATE users SET username = %s
-            WHERE user_id = %s
-        """, (new_username, user_id))
-        conn.commit()
-        st.success("Username aggiornato con successo.")
-    except Exception as e:
-        conn.rollback()
-        st.error(f"Errore durante l'aggiornamento dell'username: {e}")
-    finally:
-        cur.close()
-        conn.close()
+    _show(db.update_username(user_id, new_username))
 
-# === Aggiorna SOLO nome ===
+
 def update_name(user_id, new_name):
-    conn = db.connection()
-    cur = conn.cursor()
-    try:
-        if profile_exists(user_id):
-            cur.execute("""
-                UPDATE users_profile
-                SET name = %s, updated_at = NOW()
-                WHERE user_id = %s
-            """, (new_name, user_id))
-        else:
-            cur.execute("""
-                INSERT INTO users_profile (user_id, name, surname)
-                VALUES (%s, %s, %s)
-            """, (user_id, new_name, ""))  # se non esiste, inizializza surname vuoto
-        conn.commit()
-        st.success("Nome aggiornato con successo.")
-    except Exception as e:
-        conn.rollback()
-        st.error(f"Errore durante l'aggiornamento del nome: {e}")
-    finally:
-        cur.close()
-        conn.close()
+    _show(db.update_name(user_id, new_name))
 
-# === Aggiorna SOLO cognome ===
+
 def update_surname(user_id, new_surname):
-    conn = db.connection()
-    cur = conn.cursor()
-    try:
-        if profile_exists(user_id):
-            cur.execute("""
-                UPDATE users_profile
-                SET surname = %s, updated_at = NOW()
-                WHERE user_id = %s
-            """, (new_surname, user_id))
-        else:
-            cur.execute("""
-                INSERT INTO users_profile (user_id, name, surname)
-                VALUES (%s, %s, %s)
-            """, (user_id, "", new_surname))  # se non esiste, inizializza name vuoto
-        conn.commit()
-        st.success("Cognome aggiornato con successo.")
-    except Exception as e:
-        conn.rollback()
-        st.error(f"Errore durante l'aggiornamento del cognome: {e}")
-    finally:
-        cur.close()
-        conn.close()
+    _show(db.update_surname(user_id, new_surname))
 
-# === Aggiorna SOLO password (con verifica vecchia) ===
+
 def update_password(user_id, old_password, new_password):
-    current_hash = get_password_hash(user_id)
-    if not current_hash:
-        st.error("Impossibile recuperare la password attuale.")
-        return
-
-    # current_hash potrebbe essere str o bytes a seconda del driver
-    current_hash_bytes = current_hash.encode('utf-8') if isinstance(current_hash, str) else current_hash
-
-    if not bcrypt.checkpw(old_password.encode('utf-8'), current_hash_bytes):
-        st.error("La vecchia password non è corretta.")
-        return
-
-    new_hashed = bcrypt.hashpw(new_password.encode('utf-8'), bcrypt.gensalt())
-    new_hashed_str = new_hashed.decode('utf-8')
-
-    conn = db.connection()
-    cur = conn.cursor()
-    try:
-        cur.execute("""
-            UPDATE users SET password = %s
-            WHERE user_id = %s
-        """, (new_hashed_str, user_id))
-        conn.commit()
-        st.success("Password aggiornata con successo.")
-    except Exception as e:
-        conn.rollback()
-        st.error(f"Errore durante l'aggiornamento della password: {e}")
-    finally:
-        cur.close()
-        conn.close()
+    _show(db.update_password(user_id, old_password, new_password))
 
 # =========================
 # Layout colonne (convenzione di progetto)

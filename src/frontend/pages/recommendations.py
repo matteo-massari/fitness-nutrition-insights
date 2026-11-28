@@ -1,6 +1,6 @@
 # pages/recommendations.py
 import streamlit as st
-from utility import database_connection as db
+from frontend_utility import api as db
 from frontend_utility import ui
 import time
 import random
