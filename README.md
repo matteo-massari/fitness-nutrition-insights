@@ -140,7 +140,8 @@ Install docker desktop app
 
 ```bash
 # Clone repository
-git clone https://github.com/CrispyCocaBoy/personalized_fitness_nutrition_insight.git
+git clone https://github.com/matteo-massari/fitness-nutrition-insights.git
+cd fitness-nutrition-insights
 
 # Start services with our entrypoint 
 ./entrypoint.sh
@@ -170,9 +171,15 @@ Please use one of our account
 - MinIO: API 9000, Console http://localhost:9001 (user/pass: minioadmin/minioadmin)  
 - RedisInsight: http://localhost:5540; Redis: 6379  
 - Spark Master UI: http://localhost:8085; Spark Master: 7077
-  
-> [!warning] IMPORTANT
-> DO NOT DELETE THE VOLUMES INSIDE THE REPOSITORY
+
+### Initial data
+
+On the first start the containers load the demo data by themselves, so a fresh clone is ready to use:
+- `cockroachdb` loads `database_utility/init.sql` (schema, demo users, devices, sensors, foods and recommendation rankings) when `volumes/cockroach_data` is empty.
+- `cockroach_cdc_init` creates the CDC changefeeds of `database_utility/CDC_cockroachdb.sql` once Kafka is ready.
+- `minio_init` creates the `bronze`, `silver` and `gold` buckets and uploads `data_ml/` to `bronze`. The ML models are not included: they are trained by the jobs of the `scheduler` profile (`docker compose --profile scheduler up`), so recommendations stay empty until their first nightly run (02:00–03:00).
+
+The runtime data lives in `volumes/` and is not tracked by git. To start again from the demo data, stop the containers and delete `volumes/cockroach_data`, `volumes/minio_setting`, `volumes/redis_data` and `volumes/kafka_setting/broker`.
 
 
 ## Quick Tour

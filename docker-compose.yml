@@ -134,10 +134,27 @@ services:
       - "8087:8080"   # Admin UI
     volumes:
       - ./volumes/cockroach_data:/cockroach/cockroach-data
+      # eseguito solo al primo avvio, quando cockroach_data è vuota
+      - ./database_utility/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  # Crea i changefeed CDC verso Kafka (una sola volta)
+  cockroach_cdc_init:
+    image: cockroachdb/cockroach:v25.2.0
+    entrypoint: ["/bin/bash", "/init/cdc_init.sh"]
+    volumes:
+      - ./database_utility/cdc_init.sh:/init/cdc_init.sh:ro
+      - ./database_utility/CDC_cockroachdb.sql:/init/CDC_cockroachdb.sql:ro
+    depends_on:
+      cockroachdb:
+        condition: service_started
+      kafka_init:
+        condition: service_completed_successfully
 
   # Datalakehouse
   minio:
-    image: minio/minio
+    # minio/minio non è più scaricabile da Docker Hub: build di Chainguard dallo stesso sorgente
+    image: cgr.dev/chainguard/minio:latest
+    user: "0:0" # come l'immagine originale, per scrivere nella cartella montata
     ports:
       - "9000:9000"      # API
       - "9001:9001"      # Console
@@ -147,6 +164,22 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - ./volumes/minio_setting:/data
+
+  # Crea i bucket e carica i dati iniziali (solo se il bucket gold non esiste)
+  minio_init:
+    image: cgr.dev/chainguard/minio-client:latest-dev
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until mc alias set m http://minio:9000 minioadmin minioadmin; do sleep 2; done
+        if mc ls m/gold >/dev/null 2>&1; then echo "Bucket già presenti, niente da fare."; exit 0; fi
+        mc mb --ignore-existing m/bronze m/silver &&
+        mc mirror --overwrite /seed/bronze m/bronze &&
+        mc mb m/gold
+    volumes:
+      - ./data_ml:/seed/bronze:ro
+    depends_on:
+      - minio
 
   # Cache
   ## Redis community
